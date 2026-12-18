@@ -38,6 +38,11 @@ const AgentExecutor=new AgentExecutor({
 const response=await AgentExecutor.invoke({
     input:userMessage,
 });
-return {reply:response.output};
+const dbMutated = (response.intermediateSteps || []).some(
+    (step) =>
+      step.action.tool === 'add_expense' ||
+      step.action.tool === 'delete_last_expense'
+  );
+return {reply:response.output,dbMutated};
 }
 
