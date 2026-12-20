@@ -1,12 +1,16 @@
-const { raw } = require("express");
-const Expense = require("../models/Expense");
+import express from 'express';
+import mongoose from 'mongoose';
+import Expense from '../models/Expense.js'; 
+import User from '../models/User.js';       
+import authenticate from '../middleware/auth.js';
+const router=express.Router();
+router.use(authenticate);
 
-Router.use(authenticate.js);
 
-
-app.get('/app/expenses',async(req,res)=>{
+router.get('/',async(req,res)=>{
 //calculating monthly expenses
 //fetching user expenses
+try{
 const expenses=await Expense.find({userId});
 const user=await User.findById(req.body.id);
 if(!user)
@@ -30,11 +34,17 @@ res.status(400).json({message:'ok',
         monthlyBudget:user.monthlyBudget,
     }
 });
+}catch(err){
+    console.error('Get expenses error:', err);
+    return res.status(500).json({ message: 'Server error' });
+}
 })
 //deleting a specific expense
-app.delete('/api/expenses/:id',async(req,res)=>{  //url extraction
+router.delete('/:id',async(req,res)=>{  //url extraction
 //checking if the expense id is valid *********************
-if(!mongoose.Types.ObjectId.isValid(req.params.id))
+
+try{
+    if(!mongoose.Types.ObjectId.isValid(req.params.id))
 {
     return res.status(400).json({ message: 'Invalid expense ID' });
 }
@@ -44,7 +54,18 @@ const deletedExpense=await Expense.findOneAndDelete({
 })
 if(!deletedExpense)
     return res.status(404).json({message:'Expense not found'});
-})
+
 res.status(400).json({message:'deleted',
     id:deletedExpense._id,//deltes the expense id of the expense u want to delete
+
+
 })
+}
+catch(err)
+{
+    console.error('Delete expense error:', err);
+    return res.status(500).json({ message: 'Server error' });
+}
+})
+
+

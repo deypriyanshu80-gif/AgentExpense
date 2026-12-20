@@ -11,7 +11,7 @@ export const runBudgetAgent=async({userId,history = [],userMessage})=>{
         apiKey:process.env.GOOGLE_API,
         temperature:0,
     })
-    const tools=new createExpenseTools(userId);
+    const tools=createExpenseTools(userId);
     //agent creation
   const prompt=ChatPromptTemplate.fromMessages([
     [
@@ -21,9 +21,9 @@ export const runBudgetAgent=async({userId,history = [],userMessage})=>{
     new MessagesPlaceholder('chat_history'),
     [
         'human',
-        `${input}`,
+        '${input}',
     ],
-    new MessagesPlaceholder('agent-touchpad')
+    new MessagesPlaceholder('agent_scratchpad')
     ,
   ]);
 //CREATING CHAT HISTORY******************* 
@@ -32,11 +32,12 @@ export const runBudgetAgent=async({userId,history = [],userMessage})=>{
 
   
 const agent=createToolCallingAgent(({llm,tools,prompt}));
-const AgentExecutor=new AgentExecutor({
+const agentExecutor=await AgentExecutor({
     tools,agent
 })
 const response=await AgentExecutor.invoke({
     input:userMessage,
+    chat_history,
 });
 const dbMutated = (response.intermediateSteps || []).some(
     (step) =>
