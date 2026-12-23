@@ -1,7 +1,8 @@
 import express from 'express';
-import { sendChatMessage } from '../controllers/chatController';
+import { getChatHistory, sendChatMessage } from '../controllers/chatController';
 import authenticate from '../middlewares/auth';
 const router=express.Router();
+router.get('/',authenticate,getChatHistory);
 router.post('/',authenticate,sendChatMessage);
 export default router;
 //flow:
